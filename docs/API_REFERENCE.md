@@ -18,7 +18,7 @@ Submit a new doorstep carwash, commercial, or home cleaning booking. Triggers au
     "date": "2026-09-02",
     "timeSlot": "10:00 AM - 12:00 PM",
     "contactName": "Sultan Kumar",
-    "contactPhone": "8882670676",
+    "contactPhone": "9821861279",
     "contactEmail": "premiacarwash@gmail.com",
     "city": "Delhi NCR",
     "address": "Sector 62, Building A, Suite 402, Noida",

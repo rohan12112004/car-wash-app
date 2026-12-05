@@ -8,9 +8,9 @@ const companyInfo = {
   tagline: 'Professional Car Care At Your Doorstep',
   description: 'Founded in 2025 by Sultan and Nitin Mukesh, & The official registered corporate name for Premia Carwash is SNTPREMIA GROUP PRIVATE LIMITED. Premia Carwash is driven by a passion for excellence in automotive care. We deliver premium car cleaning, detailing, enhancement, and protection services, combining professional expertise with meticulous attention to detail. Our goal is simple to make every vehicle look its finest and every customer experience truly exceptional.',
   
-  phone: '+91 8882670676',
+  phone: '+91 9821861279',
   email: 'premiacarwash@gmail.com',
-  whatsapp: '918882670676',
+  whatsapp: '919821861279',
   
   mapUrl: 'https://maps.app.goo.gl/pYgZPvK2phQE2wsW8',
   address: 'Premia Carwash, Janakpuri / Vikaspuri, New Delhi - 110018',

@@ -12,7 +12,7 @@ const wrapLayout = (content) => `
       ${content}
     </div>
     <div style="background-color: #f8f9fa; padding: 16px; text-align: center; font-size: 12px; color: #777; border-top: 1px solid #eee;">
-      &copy; ${new Date().getFullYear()} Premia Carwash (+91 8882670676). All rights reserved.
+      &copy; ${new Date().getFullYear()} Premia Carwash (+91 9821861279). All rights reserved.
     </div>
   </div>
 `;
@@ -173,7 +173,7 @@ export const sendBookingEmail = async (booking, adminEmail) => {
   <tr>
     <td style="padding:16px 40px 8px;text-align:center;">
       <p style="margin:0;font-size:13px;color:#555;">
-        Track your order using Order ID <strong style="color:#1B3A5C;">${orderIdDisplay}</strong> on our website or call <strong>+91 8882670676</strong>.
+        Track your order using Order ID <strong style="color:#1B3A5C;">${orderIdDisplay}</strong> on our website or call <strong>+91 9821861279</strong>.
       </p>
     </td>
   </tr>
@@ -181,7 +181,7 @@ export const sendBookingEmail = async (booking, adminEmail) => {
   <!-- Footer -->
   <tr>
     <td style="padding:20px 40px;text-align:center;border-top:1px solid #eee;background-color:#f9fafb;">
-      <p style="margin:0;font-size:12px;color:#999;">&copy; ${new Date().getFullYear()} Premia Carwash (+91 8882670676). All rights reserved.</p>
+      <p style="margin:0;font-size:12px;color:#999;">&copy; ${new Date().getFullYear()} Premia Carwash (+91 9821861279). All rights reserved.</p>
     </td>
   </tr>
 
