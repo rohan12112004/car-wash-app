@@ -47,7 +47,7 @@ const AdminDashboardPage = () => {
 
   // Data states
   const [bookings, setBookings] = useState([
-    { _id: 'bk1', contactName: 'Rajesh Kumar', contactPhone: '8882670676', contactEmail: 'rajesh@example.com', service: 'Foam Wash & Polish', date: '2026-09-02', timeSlot: '10:00 AM', amount: 1499, status: 'confirmed', address: 'Sector 62, Noida' },
+    { _id: 'bk1', contactName: 'Rajesh Kumar', contactPhone: '9821861279', contactEmail: 'rajesh@example.com', service: 'Foam Wash & Polish', date: '2026-09-02', timeSlot: '10:00 AM', amount: 1499, status: 'confirmed', address: 'Sector 62, Noida' },
     { _id: 'bk2', contactName: 'Pooja Verma', contactPhone: '9811223344', contactEmail: 'pooja@example.com', service: 'Sofa Deep Cleaning', date: '2026-09-03', timeSlot: '02:00 PM', amount: 1999, status: 'pending', address: 'Indirapuram, Ghaziabad' },
     { _id: 'bk3', contactName: 'Anil Gupta', contactPhone: '9988776655', contactEmail: 'anil@example.com', service: 'Commercial Fleet Care', date: '2026-09-01', timeSlot: '11:00 AM', amount: 8500, status: 'completed', address: 'Okhla Phase 3, Delhi' },
   ]);
@@ -62,8 +62,8 @@ const AdminDashboardPage = () => {
   ]);
 
   const [usersList, setUsersList] = useState([
-    { _id: 'u1', name: 'Sultan (Founder)', email: 'premiacarwash@gmail.com', role: 'admin', phone: '+91 8882670676', createdAt: '2025-01-01' },
-    { _id: 'u2', name: 'Rajesh Kumar', email: 'rajesh@example.com', role: 'user', phone: '8882670676', createdAt: '2026-08-15' },
+    { _id: 'u1', name: 'Sultan (Founder)', email: 'premiacarwash@gmail.com', role: 'admin', phone: '+91 9821861279', createdAt: '2025-01-01' },
+    { _id: 'u2', name: 'Rajesh Kumar', email: 'rajesh@example.com', role: 'user', phone: '9821861279', createdAt: '2026-08-15' },
   ]);
 
   // Admin Login Handler

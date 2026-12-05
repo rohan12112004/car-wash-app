@@ -13,7 +13,7 @@ const MobileBottomBar = () => {
 
   if (!isMobile) return null;
 
-  const phoneClean = companyInfo.whatsapp || '918882670676';
+  const phoneClean = companyInfo.whatsapp || '919821861279';
   const whatsappUrl = `https://wa.me/${phoneClean}?text=Hi%20Premia%20Carwash,%20I%20want%20to%20book%20a%20doorstep%20service!`;
 
   return (

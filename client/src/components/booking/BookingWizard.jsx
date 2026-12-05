@@ -567,7 +567,7 @@ const BookingWizard = ({ initialServiceSlug }) => {
                     <input 
                       value={formData.contactPhone}
                       onChange={e => setFormData({...formData, contactPhone: e.target.value})}
-                      placeholder="e.g. 8882670676"
+                      placeholder="e.g. 9821861279"
                       className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                       required
                     />
