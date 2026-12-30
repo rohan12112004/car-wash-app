@@ -1,7 +1,7 @@
 /**
  * @file AdminDashboardPage.jsx
  * @description Master Admin Operations Control Portal.
- * Features: Admin Credential Authentication Gate (ID: admin | Pass: sultanfounder), Live API fetch, Status Toggles with Checkmarks, Delete Queries, Search & City Filter, Export to Excel (.xlsx) & CSV (.csv).
+ * Features: Server-verified admin login (role 'admin'), Live API fetch, Status Toggles with Checkmarks, Delete Queries, Search & City Filter, Export to Excel (.xlsx) & CSV (.csv).
  */
 
 import React, { useState, useEffect } from 'react';
@@ -16,6 +16,8 @@ import FadeIn from '../components/animations/FadeIn';
 import Button from '../components/common/Button';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import FranchiseManagement from '../components/admin/FranchiseManagement';
+import { useAuth } from '../hooks/useAuth';
 
 const STATUS_BADGES = {
   confirmed: { label: 'Confirmed', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: CheckCircle2 },
@@ -32,10 +34,9 @@ const STATUS_BADGES = {
 };
 
 const AdminDashboardPage = () => {
-  // Admin Authentication State
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    return sessionStorage.getItem('premia_admin_auth') === 'true';
-  });
+  // Admin Authentication State (verified by the server, not by the browser)
+  const { user, login, logout } = useAuth();
+  const isAdminAuthenticated = user?.role === 'admin';
   const [adminId, setAdminId] = useState('');
   const [adminPass, setAdminPass] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -46,71 +47,59 @@ const AdminDashboardPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
 
   // Data states
-  const [bookings, setBookings] = useState([
-    { _id: 'bk1', contactName: 'Rajesh Kumar', contactPhone: '9821861279', contactEmail: 'rajesh@example.com', service: 'Foam Wash & Polish', date: '2026-09-02', timeSlot: '10:00 AM', amount: 1499, status: 'confirmed', address: 'Sector 62, Noida' },
-    { _id: 'bk2', contactName: 'Pooja Verma', contactPhone: '9811223344', contactEmail: 'pooja@example.com', service: 'Sofa Deep Cleaning', date: '2026-09-03', timeSlot: '02:00 PM', amount: 1999, status: 'pending', address: 'Indirapuram, Ghaziabad' },
-    { _id: 'bk3', contactName: 'Anil Gupta', contactPhone: '9988776655', contactEmail: 'anil@example.com', service: 'Commercial Fleet Care', date: '2026-09-01', timeSlot: '11:00 AM', amount: 8500, status: 'completed', address: 'Okhla Phase 3, Delhi' },
-  ]);
-
-  const [inquiries, setInquiries] = useState([
-    { _id: 'in1', name: 'Vikram Singh', phone: '9812345678', email: 'vikram@franchise.com', city: 'Lucknow', state: 'Uttar Pradesh', investmentBudget: '₹10 Lakhs - ₹25 Lakhs', currentOccupation: 'Business Owner', status: 'new', createdAt: '2026-09-01' },
-    { _id: 'in2', name: 'Sanjay Mehta', phone: '9711002233', email: 'sanjay@investor.in', city: 'Jaipur', state: 'Rajasthan', investmentBudget: '₹25 Lakhs - ₹50 Lakhs', currentOccupation: 'IT Executive', status: 'contacted', createdAt: '2026-08-30' },
-  ]);
-
-  const [contacts, setContacts] = useState([
-    { _id: 'ct1', name: 'Sunita Rao', email: 'sunita@gmail.com', phone: '9899001122', subject: 'Corporate Office Cleaning Query', message: 'Looking for weekly office sanitization for 5000 sqft space in Gurgaon.', status: 'unread', createdAt: '2026-09-01' },
-  ]);
-
-  const [usersList, setUsersList] = useState([
-    { _id: 'u1', name: 'Sultan (Founder)', email: 'premiacarwash@gmail.com', role: 'admin', phone: '+91 9821861279', createdAt: '2025-01-01' },
-    { _id: 'u2', name: 'Rajesh Kumar', email: 'rajesh@example.com', role: 'user', phone: '9821861279', createdAt: '2026-08-15' },
-  ]);
+  const [bookings, setBookings] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const [usersList, setUsersList] = useState([]);
+  const [territory, setTerritory] = useState({ franchises: [], pincodes: [] });
+  const [converting, setConverting] = useState(null);
+  const emptyFilters = { city: '', pincode: '', franchise: '', payment: '', from: '', to: '' };
+  const [filters, setFilters] = useState(emptyFilters);
 
   // Admin Login Handler
-  const handleAdminLogin = (e) => {
+  const handleAdminLogin = async (e) => {
     e.preventDefault();
-    const cleanId = adminId.trim().toLowerCase();
-    const cleanPass = adminPass.trim();
-
-    if (cleanId === 'admin' && (cleanPass === 'admin' || cleanPass === 'sultanfounder' || cleanPass === 'admin123' || cleanPass === 'premia2025')) {
-      sessionStorage.setItem('premia_admin_auth', 'true');
-      setIsAdminAuthenticated(true);
-      setLoginError('');
+    setLoginError('');
+    try {
+      const { data } = await login({ email: adminId.trim(), password: adminPass });
+      if (data.role !== 'admin') {
+        await logout();
+        setLoginError('This account does not have admin access.');
+        return;
+      }
+      setAdminPass('');
       toast.success('Admin Operations Portal Unlocked 🔓');
-    } else {
-      setLoginError('Invalid credentials. (Hint: ID: admin | Password: admin)');
-      toast.error('Invalid ID or Password. Try ID: admin | Password: admin');
+    } catch (err) {
+      setLoginError(err.response?.data?.message || err.response?.data?.error || 'Login failed.');
     }
   };
 
   // Admin Logout Handler
-  const handleAdminLogout = () => {
-    sessionStorage.removeItem('premia_admin_auth');
-    setIsAdminAuthenticated(false);
-    toast.success('Admin Portal Locked 🔒');
+  const handleAdminLogout = async () => {
+    try {
+      await logout();
+      toast.success('Admin Portal Locked 🔒');
+    } catch (err) {
+      toast.error('Could not log out. Please try again.');
+    }
   };
 
   // Fetch real data from API
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [resBookings, resInquiries, resContacts] = await Promise.allSettled([
-        api.get('/bookings/all'),
-        api.get('/inquiries'),
-        api.get('/contacts'),
-      ]);
-
-      if (resBookings.status === 'fulfilled' && resBookings.value.data?.data) {
-        setBookings(resBookings.value.data.data);
-      }
-      if (resInquiries.status === 'fulfilled' && resInquiries.value.data?.data) {
-        setInquiries(resInquiries.value.data.data);
-      }
-      if (resContacts.status === 'fulfilled' && resContacts.value.data?.data) {
-        setContacts(resContacts.value.data.data);
-      }
-    } catch (err) {
-      console.log('Using active state data');
+      const sources = [
+        ['/bookings/all', setBookings],
+        ['/inquiries', setInquiries],
+        ['/contacts', setContacts],
+        ['/admin/users', setUsersList],
+        ['/admin/franchises', setTerritory],
+      ];
+      const results = await Promise.allSettled(sources.map(([url]) => api.get(url)));
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') sources[i][1](r.value.data.data);
+      });
+      if (results.some((r) => r.status === 'rejected')) toast.error('Some data could not be loaded');
     } finally {
       setLoading(false);
     }
@@ -134,12 +123,7 @@ const AdminDashboardPage = () => {
       }
       toast.success(`Status updated to ${newStatus.toUpperCase()} ✅`);
     } catch (err) {
-      if (type === 'booking') {
-        setBookings(prev => prev.map(b => b._id === id ? { ...b, status: newStatus } : b));
-      } else if (type === 'inquiry') {
-        setInquiries(prev => prev.map(i => i._id === id ? { ...i, status: newStatus } : i));
-      }
-      toast.success(`Updated status to ${newStatus.toUpperCase()} ✅`);
+      toast.error(err.response?.data?.message || 'Status was not updated');
     }
   };
 
@@ -157,10 +141,20 @@ const AdminDashboardPage = () => {
       }
       toast.success('Query deleted 🗑️');
     } catch (err) {
-      if (type === 'booking') setBookings(prev => prev.filter(b => b._id !== id));
-      if (type === 'inquiry') setInquiries(prev => prev.filter(i => i._id !== id));
-      if (type === 'contact') setContacts(prev => prev.filter(c => c._id !== id));
-      toast.success('Query deleted');
+      toast.error(err.response?.data?.message || 'Could not delete');
+    }
+  };
+
+  const franchiseName = (id) => territory.franchises.find((f) => f._id === id)?.businessName || (id ? 'Unknown' : 'Unassigned');
+
+  const assignBooking = async (id, franchiseId) => {
+    if (!window.confirm('Change the franchise for this booking?')) return;
+    try {
+      await api.patch(`/admin/bookings/${id}/franchise`, { franchiseId: franchiseId || null });
+      toast.success('Booking reassigned');
+      fetchDashboardData();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not reassign booking');
     }
   };
 
@@ -193,6 +187,10 @@ const AdminDashboardPage = () => {
           'Time Slot': b.timeSlot,
           'Amount (INR)': b.amount,
           'Address': b.address,
+          'City': b.city,
+          'Pincode': b.pincode || '',
+          'Franchise': franchiseName(b.franchiseId),
+          'Payment Status': b.paymentStatus,
           'Status': b.status,
         }));
       }
@@ -219,9 +217,9 @@ const AdminDashboardPage = () => {
         csvContent += `"${i.name}","${i.phone}","${i.email}","${i.city}","${i.state}","${i.investmentBudget}","${i.currentOccupation}","${i.status}","${i.createdAt}"\n`;
       });
     } else {
-      csvContent += 'Order ID,Customer Name,Phone,Email,Service,Date,Time Slot,Amount,Address,Status\n';
+      csvContent += 'Order ID,Customer Name,Phone,Email,Service,Date,Time Slot,Amount,Address,Status,Pincode,Franchise\n';
       bookings.forEach(b => {
-        csvContent += `"${b.orderId || b._id?.slice(-6)}","${b.contactName}","${b.contactPhone}","${b.contactEmail}","${b.service}","${b.date}","${b.timeSlot}","₹${b.amount}","${b.address}","${b.status}"\n`;
+        csvContent += `"${b.orderId || b._id?.slice(-6)}","${b.contactName}","${b.contactPhone}","${b.contactEmail}","${b.service}","${b.date}","${b.timeSlot}","₹${b.amount}","${b.address}","${b.status}","${b.pincode || ''}","${franchiseName(b.franchiseId)}"\n`;
       });
     }
 
@@ -242,7 +240,14 @@ const AdminDashboardPage = () => {
                           b.contactPhone?.includes(searchTerm) || 
                           b.service?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const day = String(b.date || '').slice(0, 10);
+    return matchesSearch && matchesStatus &&
+      (!filters.city || b.city?.toLowerCase().includes(filters.city.toLowerCase())) &&
+      (!filters.pincode || b.pincode?.startsWith(filters.pincode)) &&
+      (!filters.franchise || (filters.franchise === 'unassigned' ? !b.franchiseId : b.franchiseId === filters.franchise)) &&
+      (!filters.payment || b.paymentStatus === filters.payment) &&
+      (!filters.from || day >= filters.from) &&
+      (!filters.to || day <= filters.to);
   });
 
   const filteredInquiries = inquiries.filter(i => {
@@ -302,16 +307,16 @@ const AdminDashboardPage = () => {
               <form onSubmit={handleAdminLogin} className="space-y-5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">
-                    Admin ID / Username
+                    Admin Email
                   </label>
                   <div className="relative">
                     <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
-                      type="text"
+                      type="email"
                       required
                       value={adminId}
                       onChange={(e) => setAdminId(e.target.value)}
-                      placeholder="admin"
+                      placeholder="Admin email"
                       className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#E5C158] focus:ring-1 focus:ring-[#E5C158] text-sm transition-all"
                     />
                   </div>
@@ -328,7 +333,7 @@ const AdminDashboardPage = () => {
                       required
                       value={adminPass}
                       onChange={(e) => setAdminPass(e.target.value)}
-                      placeholder="admin"
+                      placeholder="Password"
                       className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#E5C158] focus:ring-1 focus:ring-[#E5C158] text-sm transition-all"
                     />
                   </div>
@@ -343,11 +348,6 @@ const AdminDashboardPage = () => {
                   <span>Unlock Admin Portal</span>
                 </Button>
               </form>
-
-              <div className="mt-5 p-3 rounded-2xl bg-white/5 border border-white/10 text-center text-xs text-gray-300">
-                <span className="font-bold text-[#E5C158] block mb-0.5">Quick Login:</span>
-                <span>ID: <strong className="text-white">admin</strong> &nbsp;|&nbsp; Password: <strong className="text-white">admin</strong></span>
-              </div>
 
               <div className="mt-6 text-center pt-4 border-t border-white/10 text-gray-400 text-xs">
                 <span>Premia Carwash &copy; 2025 • Founder Portal</span>
@@ -446,10 +446,35 @@ const AdminDashboardPage = () => {
                   <option value="all">All Statuses</option>
                   <option value="pending">Pending</option>
                   <option value="confirmed">Confirmed</option>
+                  <option value="in-progress">In Progress</option>
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'bookings' && (
+            <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap gap-3 items-center text-sm">
+              {[['city', 'City', 'text'], ['pincode', 'Pincode', 'text'], ['from', 'From date', 'date'], ['to', 'To date', 'date']].map(([key, label, type]) => (
+                <label key={key} className="flex items-center gap-2 text-xs text-gray-500">
+                  {label}
+                  <input type={type} value={filters[key]} onChange={(e) => setFilters({ ...filters, [key]: e.target.value })} className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm w-36" />
+                </label>
+              ))}
+              <select aria-label="Franchise" value={filters.franchise} onChange={(e) => setFilters({ ...filters, franchise: e.target.value })} className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                <option value="">All franchises</option>
+                <option value="unassigned">Unassigned / historical</option>
+                {territory.franchises.map((f) => <option key={f._id} value={f._id}>{f.businessName}</option>)}
+              </select>
+              <select aria-label="Payment status" value={filters.payment} onChange={(e) => setFilters({ ...filters, payment: e.target.value })} className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                <option value="">All payments</option>
+                <option value="pending">Payment pending</option>
+                <option value="paid">Paid</option>
+                <option value="failed">Failed</option>
+              </select>
+              <button type="button" onClick={() => setFilters(emptyFilters)} className="text-xs font-bold text-primary">Clear</button>
+              <span className="ml-auto text-xs text-gray-500">{filteredBookings.length} shown</span>
             </div>
           )}
 
@@ -610,7 +635,21 @@ const AdminDashboardPage = () => {
                               <p className="text-xs font-bold text-gray-900">{b.date}</p>
                               <p className="text-xs text-gray-500">{b.timeSlot}</p>
                             </td>
-                            <td className="px-6 py-4 text-xs text-gray-600 max-w-xs">{b.address}</td>
+                            <td className="px-6 py-4 text-xs text-gray-600 max-w-xs">
+                              <p>{b.address}{b.city && `, ${b.city}`}</p>
+                              <p className="font-bold mt-1">{b.pincode || 'No pincode'} • Payment {b.paymentStatus}</p>
+                              <select
+                                aria-label="Assigned franchise"
+                                value={b.franchiseId || ''}
+                                onChange={(e) => assignBooking(b._id, e.target.value)}
+                                className="mt-1 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1"
+                              >
+                                <option value="">Unassigned</option>
+                                {territory.franchises.filter((f) => f.status === 'active' || f._id === b.franchiseId).map((f) => (
+                                  <option key={f._id} value={f._id}>{f.businessName}</option>
+                                ))}
+                              </select>
+                            </td>
                             <td className="px-6 py-4">
                               <div className="flex flex-col gap-1.5">
                                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${badge.color}`}>
@@ -651,6 +690,12 @@ const AdminDashboardPage = () => {
           {/* FRANCHISE TAB */}
           {activeTab === 'franchise' && (
             <FadeIn>
+              <FranchiseManagement
+                {...territory}
+                converting={converting}
+                onCloseConvert={() => setConverting(null)}
+                onChanged={fetchDashboardData}
+              />
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                   <div>
@@ -686,7 +731,9 @@ const AdminDashboardPage = () => {
                               <p className="text-xs text-gray-500">{i.email}</p>
                               <p className="text-xs text-primary font-medium">{i.phone}</p>
                             </td>
-                            <td className="px-6 py-4 font-semibold text-gray-800">{i.city}, {i.state}</td>
+                            <td className="px-6 py-4 font-semibold text-gray-800">{i.city}, {i.state}
+                              {i.requestedPincodes?.length > 0 && <p className="text-xs font-mono text-primary">{i.requestedPincodes.join(', ')}</p>}
+                            </td>
                             <td className="px-6 py-4 font-bold text-emerald-700">{i.investmentBudget}</td>
                             <td className="px-6 py-4 text-xs text-gray-600">{i.currentOccupation}</td>
                             <td className="px-6 py-4">
@@ -697,11 +744,16 @@ const AdminDashboardPage = () => {
                               >
                                 <option value="new">New Lead 🌟</option>
                                 <option value="contacted">Contacted 📞</option>
-                                <option value="converted">Converted Partner 🤝</option>
+                                <option value="converted" disabled>Converted Partner 🤝</option>
                                 <option value="rejected">Archived 📁</option>
                               </select>
                             </td>
-                            <td className="px-6 py-4 text-right">
+                            <td className="px-6 py-4 text-right whitespace-nowrap">
+                              {i.status !== 'rejected' && (
+                                <button onClick={() => setConverting(i)} className="mr-2 text-xs font-bold text-primary hover:underline">
+                                  Convert
+                                </button>
+                              )}
                               <button
                                 onClick={() => handleDeleteQuery('inquiry', i._id)}
                                 className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"

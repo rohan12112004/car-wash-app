@@ -4,6 +4,11 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { User } from '../models/User.js';
 
+// Disabled accounts, and tokens issued before a password reset, are rejected.
+export const isSessionRevoked = (user, decoded) =>
+  user.isActive === false ||
+  Boolean(user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt.getTime() / 1000));
+
 export const protect = asyncHandler(async (req, res, next) => {
   const token = req.cookies.accessToken;
 
@@ -16,6 +21,9 @@ export const protect = asyncHandler(async (req, res, next) => {
     req.user = await User.findById(decoded.userId).select('-passwordHash');
     if (!req.user) {
       throw new ApiError(401, 'Not authorized, user not found');
+    }
+    if (isSessionRevoked(req.user, decoded)) {
+      throw new ApiError(401, 'Not authorized, session is no longer valid');
     }
     next();
   } catch (error) {

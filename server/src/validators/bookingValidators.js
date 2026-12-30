@@ -9,6 +9,7 @@ export const createBookingSchema = z.object({
   timeSlot: z.string().trim().min(1, 'Time slot is required'),
   address: z.string().trim().min(5, 'Address must be at least 5 characters'),
   city: z.string().trim().optional(),
+  pincode: z.string({ error: 'Pincode is required' }).trim().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode'),
   specialInstructions: z.string().trim().optional(),
   contactName: z.string().trim().min(2, 'Contact name is required'),
   contactEmail: z.string().trim().email('Invalid email address'),

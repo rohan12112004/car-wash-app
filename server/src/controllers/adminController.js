@@ -41,6 +41,6 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
  * @future  Add ban/suspend user functionality.
  */
 export const getAllUsers = asyncHandler(async (req, res) => {
-  const users = await User.find({}).select('-passwordHash').sort({ createdAt: -1 });
+  const users = await User.find({}).select('name email phone role isActive createdAt').sort({ createdAt: -1 });
   res.status(200).json({ success: true, data: users });
 });

@@ -17,7 +17,7 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     // Attempt token refresh if 401 Unauthorized
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry && !/\/auth\/(refresh|login)/.test(originalRequest.url)) {
       originalRequest._retry = true;
       try {
         await api.post('/auth/refresh');

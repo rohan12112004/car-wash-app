@@ -9,4 +9,5 @@ export const createInquirySchema = z.object({
   investmentBudget: z.string().min(1, 'Investment budget is required'),
   currentOccupation: z.string().min(1, 'Current occupation is required'),
   message: z.string().optional(),
+  requestedPincodes: z.array(z.string().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode')).max(50).optional(),
 });

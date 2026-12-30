@@ -26,6 +26,8 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const FranchiseLoginPage = lazy(() => import('./pages/FranchiseLoginPage'));
+const FranchisePortalPage = lazy(() => import('./pages/FranchisePortalPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsOfServicePage = lazy(() => import('./pages/TermsOfServicePage'));
 const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
@@ -39,6 +41,10 @@ const AppRouter = () => {
       <Route path="/" element={<HomePage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/franchise" element={<FranchisePage />} />
+      <Route path="/franchises" element={<FranchisePage />} />
+      <Route path="/franchise/login" element={<FranchiseLoginPage />} />
+      <Route path="/franchise/dashboard" element={<FranchisePortalPage />} />
+      <Route path="/franchise/bookings" element={<FranchisePortalPage />} />
       
       {/* Service Routes */}
       <Route path="/services" element={<ServicesHubPage />} />
