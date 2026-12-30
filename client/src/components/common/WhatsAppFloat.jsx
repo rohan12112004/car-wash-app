@@ -9,7 +9,7 @@ import companyInfo from '../../data/companyInfo';
 const WhatsAppFloat = () => {
   const [showTooltip, setShowTooltip] = useState(true);
 
-  const phoneClean = companyInfo.whatsapp || '918882670676';
+  const phoneClean = companyInfo.whatsapp || '919821861279';
   const whatsappUrl = `https://wa.me/${phoneClean}?text=Hi%20Premia%20Carwash,%20I%20would%20like%20to%20inquire%20about%20your%20carwash%20and%20cleaning%20services.`;
 
   return (

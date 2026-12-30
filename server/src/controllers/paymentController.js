@@ -16,11 +16,12 @@ import { env } from '../config/env.js';
  * @future  Handle split payments.
  */
 export const createOrder = asyncHandler(async (req, res) => {
-  const { bookingId, amount } = req.body;
+  const { bookingId } = req.body;
   
   const booking = await Booking.findById(bookingId);
   if (!booking) throw new ApiError(404, 'Booking not found');
 
+  const amount = booking.amount; // never trust an amount sent by the client
   const order = await createRazorpayOrder(amount, bookingId.toString());
   
   const payment = await Payment.create({
@@ -71,6 +72,9 @@ export const verifyPayment = asyncHandler(async (req, res) => {
  * @access  Private
  */
 export const getPaymentByBooking = asyncHandler(async (req, res) => {
-  const payment = await Payment.findOne({ booking: req.params.bookingId });
+  const booking = await Booking.findById(req.params.bookingId);
+  const payment = await Payment.findOne({ booking: req.params.bookingId }).select('-razorpaySignature');
+  const owns = [booking?.user, payment?.user].some((id) => id && String(id) === String(req.user._id));
+  if (req.user.role !== 'admin' && !owns) throw new ApiError(404, 'Payment not found');
   res.status(200).json({ success: true, data: payment });
 });

@@ -13,6 +13,8 @@ import inquiryRoutes from './routes/inquiryRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import franchiseRoutes from './routes/franchiseRoutes.js';
+import pincodeRoutes from './routes/pincodeRoutes.js';
 
 export const app = express();
 
@@ -68,6 +70,8 @@ app.use(['/api/inquiries', '/inquiries'], inquiryRoutes);
 app.use(['/api/contacts', '/contacts'], contactRoutes);
 app.use(['/api/payments', '/payments'], paymentRoutes);
 app.use(['/api/admin', '/admin'], adminRoutes);
+app.use(['/api/franchise', '/franchise'], franchiseRoutes);
+app.use(['/api/pincodes', '/pincodes'], pincodeRoutes);
 
 // Health check
 app.get(['/health', '/api/health'], (req, res) => {

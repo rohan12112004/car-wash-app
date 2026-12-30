@@ -5,6 +5,8 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { sendBookingEmail } from '../services/emailService.js';
 import { env } from '../config/env.js';
+import { Franchise } from '../models/Franchise.js';
+import { resolveBookingTerritory } from '../services/territoryService.js';
 
 // Atomic sequential Order ID generator starting from pcw-250000301
 export const getNextOrderId = async () => {
@@ -32,10 +34,13 @@ export const getNextOrderId = async () => {
 };
 
 export const createBooking = asyncHandler(async (req, res) => {
+  // req.body is schema-filtered, so franchise, status and payment fields cannot be injected.
+  const territory = await resolveBookingTerritory(req.body.pincode);
   const orderId = await getNextOrderId();
 
   const payload = {
     ...req.body,
+    ...territory,
     orderId,
     user: req.user?._id || undefined,
   };
@@ -59,20 +64,23 @@ export const trackBooking = asyncHandler(async (req, res) => {
   }
 
   const cleanQuery = query.trim();
+  // Public endpoint: return status details only, never contact details or the street address.
+  const publicFields = 'orderId service category subType vehicleType date timeSlot city pincode amount status paymentStatus createdAt';
+  const safeQuery = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // 1. Search by Order ID (case-insensitive, e.g. pcw-250000301)
   let booking = await Booking.findOne({
-    orderId: { $regex: new RegExp(`^${cleanQuery}$`, 'i') }
-  });
+    orderId: { $regex: new RegExp(`^${safeQuery}$`, 'i') }
+  }).select(publicFields);
 
   // 2. Search by exact MongoDB ObjectId
   if (!booking && mongoose.Types.ObjectId.isValid(cleanQuery)) {
-    booking = await Booking.findById(cleanQuery);
+    booking = await Booking.findById(cleanQuery).select(publicFields);
   }
 
   // 3. Search by Phone Number
   if (!booking) {
-    booking = await Booking.findOne({ contactPhone: cleanQuery }).sort({ createdAt: -1 });
+    booking = await Booking.findOne({ contactPhone: cleanQuery }).sort({ createdAt: -1 }).select(publicFields);
   }
 
   if (!booking) {
@@ -97,6 +105,14 @@ export const getBookingById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Booking not found');
   }
 
+  const { _id: userId, role } = req.user;
+  let allowed = role === 'admin' || String(booking.user) === String(userId);
+  if (!allowed && role === 'franchise_owner' && booking.franchiseId) {
+    allowed = Boolean(await Franchise.exists({ _id: booking.franchiseId, ownerUserId: userId, status: { $ne: 'terminated' } }));
+  }
+  // Franchise owners use /api/franchise/bookings, which limits the customer fields returned.
+  if (!allowed || role === 'franchise_owner') throw new ApiError(404, 'Booking not found');
+
   res.status(200).json({ success: true, data: booking });
 });
 
@@ -104,24 +120,18 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
 
-  if (mongoose.Types.ObjectId.isValid(id)) {
-    await Booking.findByIdAndUpdate(id, { status }, { new: true, runValidators: true });
-  } else {
-    // Also allow updating status by orderId!
-    await Booking.findOneAndUpdate({ orderId: id }, { status }, { new: true, runValidators: true });
-  }
+  const filter = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { orderId: String(id) };
+  const booking = await Booking.findOneAndUpdate(filter, { status: String(status) }, { new: true, runValidators: true });
+  if (!booking) throw new ApiError(404, 'Booking not found');
 
   res.status(200).json({ success: true, message: 'Booking status updated successfully' });
 });
 
 export const deleteBooking = asyncHandler(async (req, res) => {
   const { id } = req.params;
-
-  if (mongoose.Types.ObjectId.isValid(id)) {
-    await Booking.findByIdAndDelete(id);
-  } else {
-    await Booking.findOneAndDelete({ orderId: id });
-  }
+  const filter = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { orderId: String(id) };
+  const booking = await Booking.findOneAndDelete(filter);
+  if (!booking) throw new ApiError(404, 'Booking not found');
 
   res.status(200).json({ success: true, message: 'Booking deleted successfully' });
 });

@@ -7,7 +7,9 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, index: true },
     phone: { type: String },
     passwordHash: { type: String, required: true },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    role: { type: String, enum: ['user', 'admin', 'franchise_owner'], default: 'user' },
+    isActive: { type: Boolean, default: true },
+    passwordChangedAt: Date,
     isEmailVerified: { type: Boolean, default: false },
     emailVerifyToken: String,
     emailVerifyExpires: Date,
@@ -19,10 +21,8 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('passwordHash')) {
-    next();
-  }
+userSchema.pre('save', async function () {
+  if (!this.isModified('passwordHash')) return;
   const salt = await bcrypt.genSalt(12);
   this.passwordHash = await bcrypt.hash(this.passwordHash, salt);
 });

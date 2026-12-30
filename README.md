@@ -67,7 +67,7 @@ git push -u origin main
 
 - **Brand Name**: PREMIA CARWASH
 - **Founder & CEO**: Sultan (Founded 2025)
-- **Official Phone / WhatsApp**: `+91 8882670676`
+- **Official Phone / WhatsApp**: `+91 9821861279`
 - **Official Email**: `premiacarwash@gmail.com`
 - **Secret Private Admin Portal Path**: `/admin-portal-secure`
 

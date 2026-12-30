@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import { env } from './env.js';
 import { logger } from '../utils/logger.js';
 
-const FALLBACK_DIRECT_URI = 'mongodb://premia:premia@ac-sn4tqeu-shard-00-00.pdxrz5f.mongodb.net:27017,ac-sn4tqeu-shard-00-01.pdxrz5f.mongodb.net:27017,ac-sn4tqeu-shard-00-02.pdxrz5f.mongodb.net:27017/carwash?ssl=true&replicaSet=atlas-9zwc9v-shard-0&authSource=admin&retryWrites=true&w=majority';
+// Optional second connection string (for example a direct replica-set URI).
+const FALLBACK_DIRECT_URI = process.env.MONGO_URI_FALLBACK;
 
 export const connectDB = async () => {
   // If already connected, return existing connection immediately
@@ -18,6 +19,7 @@ export const connectDB = async () => {
     logger.info(`MongoDB Connected Successfully: ${conn.connection.host}`);
     return conn;
   } catch (primaryErr) {
+    if (!FALLBACK_DIRECT_URI) throw primaryErr;
     logger.warn(`Primary MongoDB connection failed (${primaryErr.message}). Retrying with direct replica set URI...`);
     try {
       const fallbackConn = await mongoose.connect(FALLBACK_DIRECT_URI, {

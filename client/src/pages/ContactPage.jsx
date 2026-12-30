@@ -30,7 +30,7 @@ const ContactPage = () => {
 
   const onSubmit = async (data) => {
     try {
-      await api.post('/contact', data);
+      await api.post('/contacts', data);
       alert('Message sent successfully! We will get back to you soon.');
       reset();
     } catch (error) {

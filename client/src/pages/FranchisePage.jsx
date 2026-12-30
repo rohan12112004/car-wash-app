@@ -22,6 +22,7 @@ import Button from '../components/common/Button';
 import companyInfo from '../data/companyInfo';
 import { franchiseBenefits } from '../data/servicesData';
 import api from '../services/api';
+import PincodeSelector from '../components/franchise/PincodeSelector';
 
 // Icon lookup for benefits grid
 const BENEFIT_ICONS = {
@@ -48,6 +49,7 @@ const schema = z.object({
 
 const FranchisePage = () => {
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [requestedPincodes, setRequestedPincodes] = useState([]);
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm({
     resolver: zodResolver(schema),
@@ -58,7 +60,8 @@ const FranchisePage = () => {
 
   const onSubmit = async (data) => {
     try {
-      await api.post('/inquiries', data);
+      await api.post('/inquiries', { ...data, requestedPincodes });
+      setRequestedPincodes([]);
       
       // Trigger success confetti
       try {
@@ -310,6 +313,8 @@ const FranchisePage = () => {
                           {errors.state && <p className="mt-1 text-xs text-red-400">{errors.state.message}</p>}
                         </div>
                       </div>
+
+                      <PincodeSelector value={requestedPincodes} onChange={setRequestedPincodes} />
 
                       {/* Dropdown: Investment Budget */}
                       <div>

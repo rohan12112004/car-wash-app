@@ -21,9 +21,9 @@ const LoginForm = () => {
 
   const onSubmit = async (data) => {
     try {
-      await login(data);
+      const result = await login(data);
       toast.success('Successfully logged in!');
-      navigate('/dashboard');
+      navigate(result.data?.role === 'franchise_owner' ? '/franchise/dashboard' : '/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed. Please check your credentials.');
     }

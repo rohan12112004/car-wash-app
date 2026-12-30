@@ -10,6 +10,7 @@ const inquirySchema = new mongoose.Schema(
     investmentBudget: { type: String, required: true },
     currentOccupation: { type: String, required: true },
     message: { type: String },
+    requestedPincodes: { type: [String], default: [] },
     status: {
       type: String,
       enum: ['new', 'contacted', 'converted', 'rejected'],

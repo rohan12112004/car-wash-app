@@ -133,6 +133,7 @@ const BookingWizard = ({ initialServiceSlug }) => {
     contactPhone: '',
     contactEmail: '',
     city: 'Delhi NCR',
+    pincode: '',
     address: '',
     specialInstructions: '',
   });
@@ -232,6 +233,17 @@ const BookingWizard = ({ initialServiceSlug }) => {
       if (!formData.contactEmail.trim() || !formData.contactEmail.includes('@')) return toast.error('Valid email address is required *');
       if (!formData.city.trim()) return toast.error('City is required *');
       if (!formData.address.trim() || formData.address.trim().length < 5) return toast.error('Full doorstep address is required (at least 5 characters) *');
+      if (!/^[1-9]\d{5}$/.test(formData.pincode)) return toast.error('Valid 6-digit pincode is required *');
+
+      setLoading(true);
+      try {
+        const { data } = await api.get(`/pincodes/${formData.pincode}`);
+        if (!data.data.serviceable) return toast.error(`Sorry, we do not currently serve pincode ${formData.pincode}.`);
+      } catch (err) {
+        return toast.error(err.response?.data?.message || 'Could not verify your pincode. Please try again.');
+      } finally {
+        setLoading(false);
+      }
     }
 
     // Final Step 6 Submission
@@ -248,6 +260,7 @@ const BookingWizard = ({ initialServiceSlug }) => {
           timeSlot: formData.timeSlot?.trim() || '10:00 AM - 12:00 PM',
           address: formData.address.trim(),
           city: (formData.city || 'Delhi NCR').trim(),
+          pincode: formData.pincode,
           specialInstructions: (formData.specialInstructions || '').trim(),
           contactName: formData.contactName.trim(),
           contactEmail: formData.contactEmail.trim(),
@@ -567,7 +580,7 @@ const BookingWizard = ({ initialServiceSlug }) => {
                     <input 
                       value={formData.contactPhone}
                       onChange={e => setFormData({...formData, contactPhone: e.target.value})}
-                      placeholder="e.g. 8882670676"
+                      placeholder="e.g. 9821861279"
                       className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                       required
                     />
@@ -591,6 +604,18 @@ const BookingWizard = ({ initialServiceSlug }) => {
                       value={formData.city}
                       onChange={e => setFormData({...formData, city: e.target.value})}
                       placeholder="e.g. Delhi, Noida, Gurgaon"
+                      className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-1 focus:ring-primary focus:border-primary text-sm"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Pincode *</label>
+                    <input 
+                      value={formData.pincode}
+                      onChange={e => setFormData({...formData, pincode: e.target.value.replace(/\D/g, '').slice(0, 6)})}
+                      inputMode="numeric"
+                      placeholder="e.g. 110001"
                       className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                       required
                     />
@@ -643,7 +668,7 @@ const BookingWizard = ({ initialServiceSlug }) => {
                   </div>
                   <div className="sm:col-span-2">
                     <span className="text-xs text-gray-500 uppercase block">Doorstep Address</span>
-                    <span className="font-medium text-gray-700">{formData.address}, {formData.city}</span>
+                    <span className="font-medium text-gray-700">{formData.address}, {formData.city} – {formData.pincode}</span>
                   </div>
                 </div>
               </div>

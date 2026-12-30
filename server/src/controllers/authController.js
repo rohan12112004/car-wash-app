@@ -1,3 +1,5 @@
+import jwt from 'jsonwebtoken';
+import { isSessionRevoked } from '../middleware/auth.js';
 import { User } from '../models/User.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -49,7 +51,7 @@ export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
   const user = await User.findOne({ email });
-  if (!user || !(await user.matchPassword(password))) {
+  if (!user || user.isActive === false || !(await user.matchPassword(password))) {
     throw new ApiError(401, 'Invalid email or password');
   }
 
@@ -106,7 +108,17 @@ export const getProfile = asyncHandler(async (req, res) => {
  * @future  Implement token rotation securely.
  */
 export const refreshToken = asyncHandler(async (req, res) => {
-  // Stubbed for brevity but functional
+  let decoded;
+  try {
+    decoded = jwt.verify(req.cookies.refreshToken, env.JWT_REFRESH_SECRET);
+  } catch {
+    throw new ApiError(401, 'Not authorized, please log in again');
+  }
+  const user = await User.findById(decoded.userId);
+  if (!user || isSessionRevoked(user, decoded)) throw new ApiError(401, 'Not authorized, please log in again');
+
+  const tokens = generateTokens(user._id, user.role);
+  setTokenCookies(res, tokens.accessToken, tokens.refreshToken);
   res.status(200).json({ success: true, message: 'Token refreshed' });
 });
 

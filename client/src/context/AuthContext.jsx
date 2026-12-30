@@ -14,8 +14,8 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const { data } = await api.get('/auth/me');
-        setUser(data.user);
+        const { data } = await api.get('/auth/profile');
+        setUser(data.data);
       } catch (error) {
         setUser(null);
       } finally {
@@ -27,13 +27,13 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     const { data } = await api.post('/auth/login', credentials);
-    setUser(data.user);
+    setUser(data.data);
     return data;
   };
 
   const register = async (userData) => {
     const { data } = await api.post('/auth/register', userData);
-    setUser(data.user);
+    setUser(data.data);
     return data;
   };
 

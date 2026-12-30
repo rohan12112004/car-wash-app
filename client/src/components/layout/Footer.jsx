@@ -1,10 +1,11 @@
 /**
  * @file Footer.jsx
- * @description Premia Carwash Footer with Quick Links column, removed address, and phone +91 8882670676.
+ * @description Premia Carwash Footer with Quick Links column, removed address, and phone +91 9821861279.
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, Clock, Sparkles } from 'lucide-react';
+import { Mail, Phone, Clock, Sparkles, MapPinHouse } from 'lucide-react';
+
 import companyInfo from '../../data/companyInfo';
 
 const Footer = () => {
@@ -68,6 +69,10 @@ const Footer = () => {
           <div className="flex items-center gap-3 text-sm text-gray-300">
             <Clock size={16} className="text-accent shrink-0" />
             <span>{companyInfo.businessHours}</span>
+          </div>
+           <div className="flex items-center gap-3 text-sm text-gray-300">
+            <MapPinHouse size={16} className="text-accent shrink-0" />
+            <span>A1/177, First Floor, Janakpuri, Delhi-110058 <br /> Near Casa Royal, metro pillar no-611</span>
           </div>
         </div>
       </div>
